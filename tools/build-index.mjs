@@ -26,10 +26,11 @@ async function get(url, tries = 4) {
 // The bulk file is ~500 MB, too big for one JSON.parse, so read it a card per line.
 async function* bulkCards() {
   const meta = await (await get(API + '/bulk-data/default-cards')).json();
-  const res = await fetch(meta.download_uri, { headers: HEAD });
+  const url = meta.jsonl_download_uri || meta.download_uri; // Scryfall renamed this field in 2026
+  const res = await fetch(url, { headers: HEAD });
   if (!res.ok) throw new Error('Bulk download failed: HTTP ' + res.status);
   let stream = Readable.fromWeb(res.body);
-  if (/\.gz($|\?)/.test(meta.download_uri) && !res.headers.get('content-encoding')) stream = stream.pipe(createGunzip());
+  if (/\.gz($|\?)/.test(url) && !res.headers.get('content-encoding')) stream = stream.pipe(createGunzip());
   for await (let line of readline.createInterface({ input: stream, crlfDelay: Infinity })) {
     line = line.trim().replace(/,$/, '');
     if (line.startsWith('{')) yield JSON.parse(line);
