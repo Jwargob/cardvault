@@ -1,0 +1,46 @@
+name: Update cards and publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 11 * * *'   # daily, about 6:23 AM Eastern in winter
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5   # first, so a missing Pages setting fails in seconds
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: hashes-${{ github.run_id }}
+          restore-keys: hashes-
+      - run: npm run build
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .cache
+          key: hashes-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Collect the site
+        run: mkdir site && cp -r index.html app.css config.js manifest.webmanifest icon.svg js data site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

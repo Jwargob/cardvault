@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Card Vault</title>
+<meta name="theme-color" content="#3b1f45">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze:wght@600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav aria-label="Main"><b>Card Vault</b><a href="#scan">Scan</a><a href="#cards">Cards</a><a href="#storage">Storage</a><a href="#decks">Decks</a><a href="#options">Settings</a><small id="sync" role="status"></small></nav>
+<main id="main"><p class="empty" id="load">Loading card data</p></main>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

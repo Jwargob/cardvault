@@ -1,0 +1,7 @@
+{
+  "name": "cardvault",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node tools/build-index.mjs", "start": "npx --yes http-server . -p 8080 -c-1" },
+  "dependencies": { "sharp": "0.35.6" }
+}
