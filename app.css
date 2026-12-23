@@ -55,3 +55,5 @@ dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:m
 main{padding:max(16px,env(safe-area-inset-top)) 16px 110px}#toast{bottom:calc(76px + env(safe-area-inset-bottom))}.scan,.build{grid-template-columns:minmax(0,1fr);gap:18px}.lens{aspect-ratio:3/4;max-height:58vh;width:100%}.page{padding:10px;gap:8px}.feed{max-height:none}.batch label{flex-basis:100px}.detail{grid-template-columns:minmax(0,1fr)}.detail>img{max-width:260px;margin:auto}#latest{grid-template-columns:110px minmax(0,1fr)}.list button{grid-template-columns:36px minmax(0,1fr) auto auto;gap:9px}.lead{grid-template-columns:minmax(0,120px) minmax(0,1fr)}}
 @media(max-width:820px){.scan{display:flex;flex-direction:column;gap:8px}.stage{display:contents}.side{order:1;margin:6px 0}.stage>.batch,.stage>.wide,.stage>.hits{order:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.guest nav{display:none}.guest main{padding-bottom:50px}.share{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:16px;max-width:640px;margin-top:10px}.share .check{min-height:40px}

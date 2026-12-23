@@ -5,6 +5,7 @@ import { rows, makePlan, prefs, moves } from './plan.js';
 import { scanView } from './scan.js';
 import { deckView } from './decks.js';
 import { openCard, FINISH } from './card-dialog.js';
+import { shareBox, guestView, startPublisher } from './share.js';
 
 const main = $('#main');
 let leave, refresh = null;
@@ -124,13 +125,13 @@ function storageView(el) {
 
 // ---------- Settings ----------
 function settingsView(el) {
-  const paint = () => put(el, html`<header class="head"><h1>Settings</h1></header>
+  const paint = () => { put(el, html`<header class="head"><h1>Settings</h1></header>
   <h2>Sync</h2><p id="sy">${S.sync.state}</p>
   ${!S.sync.on ? html`<p>To use the same collection on your phone and PC, follow part 2 of the README.</p>` : S.sync.user ? html`<p>Signed in as ${S.sync.user}.</p><button id="so">Sign out</button>` : html`<form id="si" class="batch"><label>Email<input id="e" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="go">Sign in</button></form>`}
-  <h2>Sound</h2><label class="check"><input type="checkbox" id="mute" ${S.settings().mute ? '' : 'checked'}> Beep when a card is added</label>
+  <div id="share"></div><h2>Sound</h2><label class="check"><input type="checkbox" id="mute" ${S.settings().mute ? '' : 'checked'}> Beep when a card is added</label>
   <h2>Card data</h2><p>Prices and cards as of ${new Date(C.built).toLocaleString()}. They refresh every day.</p>
   <h2>Backup</h2><div class="row"><button id="bk">Save a full backup</button><label class="btn">Restore a backup<input type="file" id="rs" accept=".json" hidden></label></div>
-  <p class="fine">Card data and images come from Scryfall. Prices are market estimates, so check before you sell. Card Vault is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>`);
+  <p class="fine">Card data and images come from Scryfall. Prices are market estimates, so check before you sell. Card Vault is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>`); shareBox($('#share')); };
   paint();
   let shown = S.sync.user; refresh = () => { if (shown !== S.sync.user) { shown = S.sync.user; paint(); } else if ($('#sy')) $('#sy').textContent = S.sync.state; };
   el.onclick = e => { if (e.target.id === 'so') S.signOut(); if (e.target.id === 'bk') save('cardvault-backup.json', S.backup(), 'application/json'); };
@@ -145,7 +146,10 @@ function settingsView(el) {
 // ---------- Shell ----------
 const VIEWS = { scan: scanView, cards: cardsView, storage: storageView, decks: deckView, options: settingsView };
 function route() {
-  const h = location.hash.slice(1), [name, id] = h.startsWith('deck-') ? ['decks', h.slice(5)] : [VIEWS[h] ? h : S.owned().length ? 'cards' : 'scan'];
+  const h = location.hash.slice(1), guest = h.match(/^view-([a-z0-9]{32})$/);
+  document.body.classList.toggle('guest', !!guest);
+  if (guest) { leave?.(); refresh = null; if ($('#dlg').open) $('#dlg').close(); leave = guestView(main, guest[1]); return; }
+  const [name, id] = h.startsWith('deck-') ? ['decks', h.slice(5)] : [VIEWS[h] ? h : S.owned().length ? 'cards' : 'scan'];
   leave?.(); refresh = null; $('#dlg').open && $('#dlg').close();
   leave = VIEWS[name](main, id); scrollTo(0, 0);
   $$('nav a').forEach(a => (a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -154,7 +158,7 @@ S.onChange(() => { $('#sync').textContent = S.sync.on ? S.sync.state : ''; if (!
 
 try {
   await Promise.all([C.loadCards(n => ($('#load').textContent = `Loading card data, ${(n / 1e6).toFixed(1)} MB`)), S.openStore()]);
-  addEventListener('hashchange', route); route();
+  addEventListener('hashchange', route); route(); startPublisher();
 } catch (e) {
   put(main, e.message === 'no-index'
     ? html`<div class="empty"><h1>Card data isn't built yet</h1><p>On GitHub, open the Actions tab and wait for “Update cards and publish” to finish. The first run can take an hour or more. On your own PC, run <code>npm install</code> and then <code>npm run build</code>.</p></div>`

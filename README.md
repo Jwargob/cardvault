@@ -47,6 +47,18 @@ These config values are meant to be public. The login and the rules are what pro
 
 If you scanned cards before turning sync on, they upload the first time you sign in.
 
+## Part 3: Share with friends (optional, needs part 2)
+
+In **Settings > Share your collection**, press **Create a link** and send it to friends. They need no account and cannot change anything.
+
+- **They see:** the cards you own with set, finish and number of copies, plus your decks if you leave that on.
+- **They never receive:** storage locations, conditions, your sell list or your email.
+- **Prices** are hidden unless you turn them on. Card prices are public, though, so hiding them doesn't stop someone looking them up.
+- The link updates itself a few seconds after you change your collection, while the app is open.
+- Anyone with the link can open it, including people your friends pass it to. **Stop sharing** ends it for everyone.
+
+If you set up sync with an earlier version, publish the new `firestore.rules` in Firebase first (part 2, step 3). Without that, creating a link fails with a permission error.
+
 ## Scanning well
 
 - **Surface:** use a plain mat that contrasts with the card border. Light suits black borders, dark suits white borders.
@@ -69,6 +81,7 @@ Scan first, then open **Storage**. It compares filing by set with filing by colo
 | `js/hash.js`, `js/detect.js` | Find a card in the picture and match it |
 | `js/scan.js`, `js/scan-worker.js`, `js/ocr.js` | Camera screen, background matching, set code reading |
 | `js/store.js` | Saving on the device, and sync |
+| `js/share.js` | View-only link: settings, publishing and the page friends see |
 | `js/plan.js` | Storage recommendations |
 | `js/decks.js`, `js/app.js` | Decks, and all other screens |
 | `tools/build-index.mjs` | Daily card, price and scanner index |

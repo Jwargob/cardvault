@@ -52,13 +52,18 @@ export async function loadBackup(text) {
   await putItems(good); return good.length;
 }
 
-async function startSync() {
+let fireP;
+/** Loads Firebase once. Also used by share.js, which needs no sign-in to read a shared link. */
+export const fire = () => (fireP ??= (async () => {
   const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${FB}firebase-${m}.js`)));
   const inst = app.initializeApp(firebaseConfig);
+  return { a, f, inst, fdb: f.getFirestore(inst) };
+})().catch(e => { fireP = null; throw e; }));
+async function startSync() {
+  const { a, f, inst, fdb } = await fire();
   authMod = a; fs = f; auth = a.getAuth(inst);
-  const fdb = f.getFirestore(inst);
   a.onAuthStateChanged(auth, u => {
-    stopWatch?.(); stopWatch = null; sync.user = u?.email || null;
+    stopWatch?.(); stopWatch = null; sync.user = u?.email || null; sync.uid = u?.uid || null; sync.caughtUp = false;
     if (!u) { sync.state = 'Signed out'; col = null; return tell(); }
     col = f.collection(fdb, 'users', u.uid, 'items'); sync.state = 'Connecting'; tell();
     watch(u.uid); push();
@@ -86,6 +91,7 @@ function watch(who) {
       }
       if (take.length) { await writeAll(take); take.forEach(keep); }
       localStorage.setItem(key, seen);
+      if (!snap.metadata?.fromCache) sync.caughtUp = true;
       if (!sync.pending) sync.state = 'Synced';
       tell();
     }).catch(e => { sync.state = 'Sync problem: ' + e.message; tell(); });
